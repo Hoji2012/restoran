@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restoran Buyurtma Tizimi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #c62828 0%, #d32f2f 100%);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .auth-section {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .auth-form {
+            background-color: white;
+            padding: 40px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .auth-form h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #c62828;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            border-color: #c62828;
+            outline: none;
+        }
+        
+        .role-selection {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .role-btn {
+            flex: 1;
+            padding: 15px;
+            background-color: #f5f5f5;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .role-btn.active {
+            background-color: #c62828;
+            color: white;
+            border-color: #c62828;
+        }
+        
+        .interfaces-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .interface {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .interface:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+        }
+        
+        .interface-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .interface-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.8rem;
+        }
+        
+        .customer .interface-icon {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .waiter .interface-icon {
+            background-color: #e3f2fd;
+            color: #1565c0;
+        }
+        
+        .chef .interface-icon {
+            background-color: #fff3e0;
+            color: #ef6c00;
+        }
+        
+        .admin .interface-icon {
+            background-color: #f3e5f5;
+            color: #7b1fa2;
+        }
+        
+        .interface-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .interface-subtitle {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 3px;
+        }
+        
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f0f7ff;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            color: #1565c0;
+        }
+        
+        .user-stats {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #c62828;
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .table-selection {
+            text-align: center;
+            padding: 20px 0;
+        }
+        
+        .table-selection h3 {
+            margin-bottom: 20px;
+            color: #444;
+        }
+        
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        
+        .table-btn {
+            padding: 15px 5px;
+            background-color: #f5f5f5;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .table-btn:hover {
+            background-color: #e0e0e0;
+            border-color: #c62828;
+        }
+        
+        .table-btn.selected {
+            background-color: #c62828;
+            color: white;
+            border-color: #c62828;
+        }
+        
+        .btn {
+            padding: 14px 24px;
+            background-color: #c62828;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            display: block;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            background-color: #b71c1c;
+        }
+        
+        .btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        .btn-secondary {
+            background-color: #f5f5f5;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .menu-categories {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            overflow-x: auto;
+        }
+        
+        .category-btn {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #666;
+            cursor: pointer;
+            position: relative;
+            white-space: nowrap;
+        }
+        
+        .category-btn.active {
+            color: #c62828;
+            font-weight: 600;
+        }
+        
+        .category-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: #c62828;
+        }
+        
+        .menu-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 5px;
+        }
+        
+        .menu-item {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #eee;
+        }
+        
+        .menu-item:hover {
+            background-color: #f0f0f0;
+            border-color: #c62828;
+        }
+        
+        .menu-item.selected {
+            background-color: #ffebee;
+            border-color: #c62828;
+        }
+        
+        .menu-item-name {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .menu-item-price {
+            color: #c62828;
+            font-weight: 600;
+        }
+        
+        .order-list {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .order-item:last-child {
+            border-bottom: none;
+        }
+        
+        .order-total {
+            text-align: right;
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-top: 15px;
+            color: #c62828;
+        }
+        
+        .orders-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .order-card {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 15px;
+            border-left: 5px solid #c62828;
+        }
+        
+        .order-card.new {
+            border-left-color: #ff9800;
+            animation: pulse 2s infinite;
+        }
+        
+        .order-card.preparing {
+            border-left-color: #2196f3;
+        }
+        
+        .order-card.ready {
+            border-left-color: #4caf50;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 152, 0, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 152, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 152, 0, 0); }
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .order-table {
+            font-weight: 700;
+            color: #c62828;
+            font-size: 1.1rem;
+        }
+        
+        .order-time {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .order-items {
+            margin-bottom: 15px;
+        }
+        
+        .order-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .take-btn {
+            background-color: #2196f3;
+            color: white;
+        }
+        
+        .take-btn:hover {
+            background-color: #0b7dda;
+        }
+        
+        .complete-btn {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        .complete-btn:hover {
+            background-color: #3d8b40;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .status-new {
+            background-color: #ffecb3;
+            color: #ff9800;
+        }
+        
+        .status-preparing {
+            background-color: #bbdefb;
+            color: #1976d2;
+        }
+        
+        .status-ready {
+            background-color: #c8e6c9;
+            color: #388e3c;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #4caf50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            z-index: 1000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: transform 0.3s, opacity 0.3s;
+        }
+        
+        .notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .notification.error {
+            background-color: #f44336;
+        }
+        
+        .notification.warning {
+            background-color: #ff9800;
+        }
+        
+        .notification i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .customer-info {
+            background-color: #f0f7ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .table-number {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #c62828;
+        }
+        
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background-color: #f5f5f5;
+            color: #333;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .admin-section {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 30px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .admin-section h2 {
+            margin-bottom: 20px;
+            color: #7b1fa2;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .stat-card h3 {
+            margin-bottom: 10px;
+            color: #444;
+            font-size: 1rem;
+        }
+        
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #c62828;
+        }
+        
+        .waiter-ranking {
+            margin-top: 20px;
+        }
+        
+        .ranking-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .ranking-table th, .ranking-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .ranking-table th {
+            background-color: #f5f5f5;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        .ranking-table tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .rank-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+        
+        .rank-1 {
+            background-color: #ffd700;
+            color: #333;
+        }
+        
+        .rank-2 {
+            background-color: #c0c0c0;
+            color: #333;
+        }
+        
+        .rank-3 {
+            background-color: #cd7f32;
+            color: #333;
+        }
+        
+        @media (max-width: 1200px) {
+            .interfaces-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .tables-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .menu-items {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .interface {
+                padding: 20px;
+            }
+            
+            .auth-form {
+                padding: 30px 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .tables-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .menu-items {
+                grid-template-columns: 1fr;
+            }
+            
+            .user-stats {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Autentifikatsiya qismi -->
+        <div id="authSection" class="auth-section">
+            <div class="auth-form">
+                <h2>Restoran Tizimiga Kirish</h2>
+                
+                <div class="role-selection">
+                    <div class="role-btn active" data-role="customer">Mijoz</div>
+                    <div class="role-btn" data-role="waiter">Ofitsant</div>
+                    <div class="role-btn" data-role="chef">Oshpaz</div>
+                    <div class="role-btn" data-role="admin">Admin</div>
+                </div>
+                
+                <div id="customerAuth" class="auth-role">
+                    <div class="form-group">
+                        <label for="customerName">Ismingiz</label>
+                        <input type="text" id="customerName" placeholder="Ismingizni kiriting">
+                    </div>
+                    <button id="customerLoginBtn" class="btn">Davom etish</button>
+                </div>
+                
+                <div id="waiterAuth" class="auth-role hidden">
+                    <div class="form-group">
+                        <label for="waiterName">Ism</label>
+                        <input type="text" id="waiterName" placeholder="Ofitsant ismi">
+                    </div>
+                    <div class="form-group">
+                        <label for="waiterId">ID raqam</label>
+                        <input type="text" id="waiterId" placeholder="ID raqamingiz">
+                    </div>
+                    <div class="form-group">
+                        <label for="waiterPassword">Parol</label>
+                        <input type="password" id="waiterPassword" placeholder="Parol">
+                    </div>
+                    <button id="waiterLoginBtn" class="btn">Kirish</button>
+                    <button id="waiterRegisterBtn" class="btn btn-secondary" style="margin-top: 10px;">Ro'yxatdan o'tish</button>
+                </div>
+                
+                <div id="chefAuth" class="auth-role hidden">
+                    <div class="form-group">
+                        <label for="chefName">Ism</label>
+                        <input type="text" id="chefName" placeholder="Oshpaz ismi">
+                    </div>
+                    <div class="form-group">
+                        <label for="chefId">ID raqam</label>
+                        <input type="text" id="chefId" placeholder="ID raqamingiz">
+                    </div>
+                    <button id="chefLoginBtn" class="btn">Kirish</button>
+                </div>
+                
+                <div id="adminAuth" class="auth-role hidden">
+                    <div class="form-group">
+                        <label for="adminUsername">Foydalanuvchi nomi</label>
+                        <input type="text" id="adminUsername" placeholder="admin">
+                    </div>
+                    <div class="form-group">
+                        <label for="adminPassword">Parol</label>
+                        <input type="password" id="adminPassword" placeholder="Parol">
+                    </div>
+                    <button id="adminLoginBtn" class="btn">Kirish</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Asosiy interfeys -->
+        <div id="mainApp" class="hidden">
+            <header>
+                <h1>Restoran Buyurtma Tizimi</h1>
+                <p>Mijoz, ofitsant, oshpaz va adminlar uchun birlashtirilgan interfeys</p>
+                <button id="logoutBtn" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Chiqish
+                </button>
+            </header>
+            
+            <div class="interfaces-container">
+                <!-- Mijoz interfeysi -->
+                <div class="interface customer">
+                    <div class="interface-header">
+                        <div class="interface-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div>
+                            <div class="interface-title">Mijoz</div>
+                            <div class="interface-subtitle">Stol tanlang va taom buyurtma bering</div>
+                        </div>
+                    </div>
+                    
+                    <div class="user-info">
+                        <div class="user-name" id="customerUserName">Mijoz</div>
+                        <div class="user-stats">
+                            <div class="stat-item">
+                                <div class="stat-value" id="customerOrderCount">0</div>
+                                <div class="stat-label">Buyurtma</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="customerTotalSpent">0</div>
+                                <div class="stat-label">So'm</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="content">
+                        <!-- Stol tanlash qismi -->
+                        <div id="tableSelection" class="table-selection">
+                            <h3>Iltimos, stolingiz raqamini tanlang</h3>
+                            <div class="tables-grid" id="tablesGrid">
+                                <!-- Stol raqamlari JavaScript orqali yaratiladi -->
+                            </div>
+                            <button id="confirmTableBtn" class="btn" disabled>Stolni tasdiqlash</button>
+                        </div>
+                        
+                        <!-- Taom tanlash qismi -->
+                        <div id="orderSection" class="hidden">
+                            <div class="customer-info">
+                                <div>
+                                    <div>Tanlangan stol:</div>
+                                    <div class="table-number" id="selectedTableNumber">-</div>
+                                </div>
+                                <button id="changeTableBtn" class="btn btn-secondary" style="width: auto; padding: 8px 15px;">Stolni o'zgartirish</button>
+                            </div>
+                            
+                            <div class="menu-categories">
+                                <button class="category-btn active" data-category="pasta">Pasta</button>
+                                <button class="category-btn" data-category="main">Asosiy taomlar</button>
+                                <button class="category-btn" data-category="drinks">Ichimliklar</button>
+                                <button class="category-btn" data-category="desserts">Shirinliklar</button>
+                                <button class="category-btn" data-category="salads">Salatlar</button>
+                            </div>
+                            
+                            <div class="menu-items" id="menuItems">
+                                <!-- Taomlar JavaScript orqali yaratiladi -->
+                            </div>
+                            
+                            <div class="order-list" id="customerOrderList">
+                                <div class="empty-state">
+                                    <i class="fas fa-shopping-cart"></i>
+                                    <p>Hali buyurtma berilmagan</p>
+                                </div>
+                            </div>
+                            
+                            <button id="placeOrderBtn" class="btn" disabled>Buyurtma berish</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Ofitsant interfeysi -->
+                <div class="interface waiter">
+                    <div class="interface-header">
+                        <div class="interface-icon">
+                            <i class="fas fa-concierge-bell"></i>
+                        </div>
+                        <div>
+                            <div class="interface-title">Ofitsant</div>
+                            <div class="interface-subtitle">Buyurtmalarni qabul qiling va yetkazib bering</div>
+                        </div>
+                    </div>
+                    
+                    <div class="user-info">
+                        <div>
+                            <div class="user-name" id="waiterUserName">Ofitsant</div>
+                            <div style="font-size: 0.9rem; color: #666;" id="waiterUserId">ID: -</div>
+                        </div>
+                        <div class="user-stats">
+                            <div class="stat-item">
+                                <div class="stat-value" id="waiterOrderCount">0</div>
+                                <div class="stat-label">Bugun</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="waiterTotalPoints">0</div>
+                                <div class="stat-label">Ball</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="waiterEstimatedSalary">0</div>
+                                <div class="stat-label">So'm</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="content">
+                        <h3 style="margin-bottom: 15px;">Yangi buyurtmalar</h3>
+                        <div class="orders-container" id="waiterOrders">
+                            <div class="empty-state">
+                                <i class="fas fa-clipboard-list"></i>
+                                <p>Hozircha yangi buyurtmalar yo'q</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Oshpaz interfeysi -->
+                <div class="interface chef">
+                    <div class="interface-header">
+                        <div class="interface-icon">
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                        <div>
+                            <div class="interface-title">Oshpaz</div>
+                            <div class="interface-subtitle">Buyurtmalarni tayyorlang va tayyor holga keltiring</div>
+                        </div>
+                    </div>
+                    
+                    <div class="user-info">
+                        <div class="user-name" id="chefUserName">Oshpaz</div>
+                        <div class="user-stats">
+                            <div class="stat-item">
+                                <div class="stat-value" id="chefOrderCount">0</div>
+                                <div class="stat-label">Bugun</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="content">
+                        <h3 style="margin-bottom: 15px;">Tayyorlanayotgan buyurtmalar</h3>
+                        <div class="orders-container" id="chefOrders">
+                            <div class="empty-state">
+                                <i class="fas fa-clock"></i>
+                                <p>Hozircha tayyorlanayotgan buyurtmalar yo'q</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Admin interfeysi -->
+            <div id="adminSection" class="admin-section hidden">
+                <h2><i class="fas fa-chart-line"></i> Admin paneli - Oylik hisobot</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Jami buyurtmalar (oylik)</h3>
+                        <div class="value" id="totalOrdersMonthly">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Jami daromad (oylik)</h3>
+                        <div class="value" id="totalRevenueMonthly">0 so'm</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Faol ofitsantlar</h3>
+                        <div class="value" id="activeWaiters">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Eng faol ofitsant</h3>
+                        <div class="value" id="topWaiterName">-</div>
+                    </div>
+                </div>
+                
+                <div class="waiter-ranking">
+                    <h3>Ofitsantlar reytingi (oylik)</h3>
+                    <table class="ranking-table">
+                        <thead>
+                            <tr>
+                                <th>O'rin</th>
+                                <th>Ism</th>
+                                <th>ID</th>
+                                <th>Buyurtmalar</th>
+                                <th>Ball</th>
+                                <th>Taxminiy maosh</th>
+                            </tr>
+                        </thead>
+                        <tbody id="waiterRankingTable">
+                            <!-- Reyting JavaScript orqali yaratiladi -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="notification" id="notification">
+                <i class="fas fa-check-circle"></i>
+                <span id="notificationText">Buyurtma muvaffaqiyatli qabul qilindi!</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dastur o'zgaruvchilari
+        let selectedTable = null;
+        let selectedItems = [];
+        let orders = [];
+        let orderIdCounter = 1;
+        let currentUser = null;
+        let currentRole = null;
+        let waiters = [];
+        let waiterIdCounter = 1;
+        
+        // Menu ma'lumotlari
+        const menuItems = {
+            pasta: [
+                { id: 1, name: "Karbonara", price: 35000 },
+                { id: 2, name: "Bolognese", price: 32000 },
+                { id: 3, name: "Alfredo", price: 34000 },
+                { id: 4, name: "Pesto", price: 33000 }
+            ],
+            main: [
+                { id: 5, name: "Bifstroganov", price: 45000 },
+                { id: 6, name: "Qiyma shashlik", price: 40000 },
+                { id: 7, name: "Tovuq grill", price: 38000 },
+                { id: 8, name: "Balik", price: 42000 }
+            ],
+            drinks: [
+                { id: 9, name: "Coca-Cola", price: 10000 },
+                { id: 10, name: "Fanta", price: 10000 },
+                { id: 11, name: "Choy", price: 5000 },
+                { id: 12, name: "Kofe", price: 12000 }
+            ],
+            desserts: [
+                { id: 13, name: "Tiramisu", price: 25000 },
+                { id: 14, name: "Chocolate Cake", price: 22000 },
+                { id: 15, name: "Muzqaymoq", price: 15000 },
+                { id: 16, name: "Fruit Salad", price: 18000 }
+            ],
+            salads: [
+                { id: 17, name: "Sezar", price: 28000 },
+                { id: 18, name: "Grecheskiy", price: 26000 },
+                { id: 19, name: "Olivye", price: 24000 },
+                { id: 20, name: "Vitamin", price: 22000 }
+            ]
+        };
+        
+        // DOM elementlari
+        const authSection = document.getElementById('authSection');
+        const mainApp = document.getElementById('mainApp');
+        const roleButtons = document.querySelectorAll('.role-btn');
+        const authRoles = document.querySelectorAll('.auth-role');
+        const logoutBtn = document.getElementById('logoutBtn');
+        
+        // Mijoz elementlari
+        const customerNameInput = document.getElementById('customerName');
+        const customerLoginBtn = document.getElementById('customerLoginBtn');
+        const customerUserName = document.getElementById('customerUserName');
+        const customerOrderCount = document.getElementById('customerOrderCount');
+        const customerTotalSpent = document.getElementById('customerTotalSpent');
+        const tablesGrid = document.getElementById('tablesGrid');
+        const confirmTableBtn = document.getElementById('confirmTableBtn');
+        const tableSelection = document.getElementById('tableSelection');
+        const orderSection = document.getElementById('orderSection');
+        const selectedTableNumber = document.getElementById('selectedTableNumber');
+        const changeTableBtn = document.getElementById('changeTableBtn');
+        const menuItemsContainer = document.getElementById('menuItems');
+        const customerOrderList = document.getElementById('customerOrderList');
+        const placeOrderBtn = document.getElementById('placeOrderBtn');
+        const categoryButtons = document.querySelectorAll('.category-btn');
+        
+        // Ofitsant elementlari
+        const waiterNameInput = document.getElementById('waiterName');
+        const waiterIdInput = document.getElementById('waiterId');
+        const waiterPasswordInput = document.getElementById('waiterPassword');
+        const waiterLoginBtn = document.getElementById('waiterLoginBtn');
+        const waiterRegisterBtn = document.getElementById('waiterRegisterBtn');
+        const waiterUserName = document.getElementById('waiterUserName');
+        const waiterUserId = document.getElementById('waiterUserId');
+        const waiterOrderCount = document.getElementById('waiterOrderCount');
+        const waiterTotalPoints = document.getElementById('waiterTotalPoints');
+        const waiterEstimatedSalary = document.getElementById('waiterEstimatedSalary');
+        const waiterOrders = document.getElementById('waiterOrders');
+        
+        // Oshpaz elementlari
+        const chefNameInput = document.getElementById('chefName');
+        const chefIdInput = document.getElementById('chefId');
+        const chefLoginBtn = document.getElementById('chefLoginBtn');
+        const chefUserName = document.getElementById('chefUserName');
+        const chefOrderCount = document.getElementById('chefOrderCount');
+        const chefOrders = document.getElementById('chefOrders');
+        
+        // Admin elementlari
+        const adminUsernameInput = document.getElementById('adminUsername');
+        const adminPasswordInput = document.getElementById('adminPassword');
+        const adminLoginBtn = document.getElementById('adminLoginBtn');
+        const adminSection = document.getElementById('adminSection');
+        const totalOrdersMonthly = document.getElementById('totalOrdersMonthly');
+        const totalRevenueMonthly = document.getElementById('totalRevenueMonthly');
+        const activeWaiters = document.getElementById('activeWaiters');
+        const topWaiterName = document.getElementById('topWaiterName');
+        const waiterRankingTable = document.getElementById('waiterRankingTable');
+        
+        // Umumiy elementlar
+        const notification = document.getElementById('notification');
+        const notificationText = document.getElementById('notificationText');
+        
+        // Dasturni ishga tushirish
+        document.addEventListener('DOMContentLoaded', function() {
+            // Avval mavjud ofitsantlarni yuklash
+            loadWaitersFromStorage();
+            
+            // Avvalgi sessiyani tekshirish
+            checkPreviousSession();
+            
+            setupAuthEventListeners();
+            
+            // Har 5 soniyada buyurtmalarni yangilash
+            setInterval(updateOrdersDisplay, 5000);
+        });
+        
+        // Avvalgi sessiyani tekshirish
+        function checkPreviousSession() {
+            const savedUser = localStorage.getItem('currentUser');
+            const savedRole = localStorage.getItem('currentRole');
+            
+            if (savedUser && savedRole) {
+                currentUser = JSON.parse(savedUser);
+                currentRole = savedRole;
+                startApp();
+            }
+        }
+        
+        // Avvalgi ofitsantlarni yuklash
+        function loadWaitersFromStorage() {
+            const savedWaiters = localStorage.getItem('restaurantWaiters');
+            if (savedWaiters) {
+                waiters = JSON.parse(savedWaiters);
+                waiterIdCounter = waiters.length > 0 ? Math.max(...waiters.map(w => w.id)) + 1 : 1;
+            } else {
+                // Dastlabki ofitsantlarni yaratish
+                waiters = [
+                    { id: 1, name: "Ali", waiterId: "of001", password: "1234", ordersThisMonth: 15, points: 150, salaryPerPoint: 1000 },
+                    { id: 2, name: "Vali", waiterId: "of002", password: "1234", ordersThisMonth: 12, points: 120, salaryPerPoint: 1000 },
+                    { id: 3, name: "Hasan", waiterId: "of003", password: "1234", ordersThisMonth: 8, points: 80, salaryPerPoint: 1000 }
+                ];
+                waiterIdCounter = 4;
+                saveWaitersToStorage();
+            }
+        }
+        
+        // Ofitsantlarni saqlash
+        function saveWaitersToStorage() {
+            localStorage.setItem('restaurantWaiters', JSON.stringify(waiters));
+        }
+        
+        // Autentifikatsiya hodisa qo'shuvchilari
+        function setupAuthEventListeners() {
+            // Rol tanlash tugmalari
+            roleButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    roleButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const role = this.dataset.role;
+                    showAuthForm(role);
+                });
+            });
+            
+            // Mijoz kirish
+            customerLoginBtn.addEventListener('click', function() {
+                const name = customerNameInput.value.trim();
+                if (name === '') {
+                    showNotification('Iltimos, ismingizni kiriting!', 'error');
+                    return;
+                }
+                
+                currentUser = { 
+                    name: name, 
+                    orderCount: 0, 
+                    totalSpent: 0 
+                };
+                currentRole = 'customer';
+                saveSession();
+                startApp();
+            });
+            
+            // Ofitsant kirish
+            waiterLoginBtn.addEventListener('click', function() {
+                const waiterId = waiterIdInput.value.trim();
+                const password = waiterPasswordInput.value.trim();
+                
+                if (waiterId === '' || password === '') {
+                    showNotification('Iltimos, ID va parolni kiriting!', 'error');
+                    return;
+                }
+                
+                const waiter = waiters.find(w => w.waiterId === waiterId && w.password === password);
+                
+                if (waiter) {
+                    currentUser = { ...waiter };
+                    currentRole = 'waiter';
+                    saveSession();
+                    startApp();
+                } else {
+                    showNotification('Noto‘g‘ri ID yoki parol!', 'error');
+                }
+            });
+            
+            // Ofitsant ro'yxatdan o'tish
+            waiterRegisterBtn.addEventListener('click', function() {
+                const name = waiterNameInput.value.trim();
+                const waiterId = waiterIdInput.value.trim();
+                const password = waiterPasswordInput.value.trim();
+                
+                if (name === '' || waiterId === '' || password === '') {
+                    showNotification("Iltimos, barcha maydonlarni to'ldiring!", 'error');
+                    return;
+                }
+                
+                // ID unikalligini tekshirish
+                const existingWaiter = waiters.find(w => w.waiterId === waiterId);
+                if (existingWaiter) {
+                    showNotification('Bu ID allaqachon band!', 'error');
+                    return;
+                }
+                
+                // Yangi ofitsant yaratish
+                const newWaiter = {
+                    id: waiterIdCounter++,
+                    name: name,
+                    waiterId: waiterId,
+                    password: password,
+                    ordersThisMonth: 0,
+                    points: 0,
+                    salaryPerPoint: 1000
+                };
+                
+                waiters.push(newWaiter);
+                saveWaitersToStorage();
+                
+                currentUser = { ...newWaiter };
+                currentRole = 'waiter';
+                saveSession();
+                startApp();
+                
+                showNotification('Muvaffaqiyatli ro\'yxatdan o\'tdingiz!', 'success');
+            });
+            
+            // Oshpaz kirish
+            chefLoginBtn.addEventListener('click', function() {
+                const name = chefNameInput.value.trim();
+                const chefId = chefIdInput.value.trim();
+                
+                if (name === '' || chefId === '') {
+                    showNotification("Iltimos, barcha maydonlarni to'ldiring!", 'error');
+                    return;
+                }
+                
+                currentUser = { 
+                    name: name, 
+                    chefId: chefId,
+                    orderCount: 0
+                };
+                currentRole = 'chef';
+                saveSession();
+                startApp();
+            });
+            
+            // Admin kirish
+            adminLoginBtn.addEventListener('click', function() {
+                const username = adminUsernameInput.value.trim();
+                const password = adminPasswordInput.value.trim();
+                
+                if (username === 'admin' && password === 'admin123') {
+                    currentUser = { name: 'Administrator' };
+                    currentRole = 'admin';
+                    saveSession();
+                    startApp();
+                } else {
+                    showNotification('Noto‘g‘ri foydalanuvchi nomi yoki parol!', 'error');
+                }
+            });
+            
+            // Chiqish
+            logoutBtn.addEventListener('click', function() {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('currentRole');
+                location.reload();
+            });
+        }
+        
+        // Autentifikatsiya formasi ko'rsatish
+        function showAuthForm(role) {
+            authRoles.forEach(form => form.classList.add('hidden'));
+            document.getElementById(`${role}Auth`).classList.remove('hidden');
+        }
+        
+        // Sessiyani saqlash
+        function saveSession() {
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            localStorage.setItem('currentRole', currentRole);
+        }
+        
+        // Dasturni ishga tushirish
+        function startApp() {
+            authSection.classList.add('hidden');
+            mainApp.classList.remove('hidden');
+            
+            // Foydalanuvchi ma'lumotlarini o'rnatish
+            setupUserInterface();
+            
+            // Rolga qarab interfeysni sozlash
+            if (currentRole === 'customer') {
+                initTables();
+                initMenu();
+                setupCustomerEventListeners();
+            } else if (currentRole === 'waiter') {
+                updateWaiterStats();
+                setupWaiterEventListeners();
+            } else if (currentRole === 'admin') {
+                adminSection.classList.remove('hidden');
+                updateAdminStats();
+            }
+            
+            updateOrdersDisplay();
+            showNotification(`Xush kelibsiz, ${currentUser.name}!`, 'success');
+        }
+        
+        // Foydalanuvchi interfeysini sozlash
+        function setupUserInterface() {
+            if (currentRole === 'customer') {
+                customerUserName.textContent = currentUser.name;
+                customerOrderCount.textContent = currentUser.orderCount || 0;
+                customerTotalSpent.textContent = (currentUser.totalSpent || 0).toLocaleString();
+            } else if (currentRole === 'waiter') {
+                waiterUserName.textContent = currentUser.name;
+                waiterUserId.textContent = `ID: ${currentUser.waiterId}`;
+            } else if (currentRole === 'chef') {
+                chefUserName.textContent = currentUser.name;
+            }
+        }
+        
+        // Stol raqamlarini yaratish
+        function initTables() {
+            tablesGrid.innerHTML = '';
+            
+            for (let i = 1; i <= 12; i++) {
+                const tableBtn = document.createElement('button');
+                tableBtn.className = 'table-btn';
+                tableBtn.textContent = i;
+                tableBtn.dataset.table = i;
+                
+                tableBtn.addEventListener('click', function() {
+                    document.querySelectorAll('.table-btn').forEach(btn => {
+                        btn.classList.remove('selected');
+                    });
+                    
+                    this.classList.add('selected');
+                    selectedTable = this.dataset.table;
+                    confirmTableBtn.disabled = false;
+                });
+                
+                tablesGrid.appendChild(tableBtn);
+            }
+        }
+        
+        // Menuni yaratish
+        function initMenu() {
+            showMenuCategory('pasta');
+            
+            categoryButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    categoryButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const category = this.dataset.category;
+                    showMenuCategory(category);
+                });
+            });
+        }
+        
+        // Tanlangan kategoriya bo'yicha menyuni ko'rsatish
+        function showMenuCategory(category) {
+            menuItemsContainer.innerHTML = '';
+            
+            if (menuItems[category]) {
+                menuItems[category].forEach(item => {
+                    const menuItem = document.createElement('div');
+                    menuItem.className = 'menu-item';
+                    menuItem.dataset.id = item.id;
+                    
+                    menuItem.innerHTML = `
+                        <div class="menu-item-name">${item.name}</div>
+                        <div class="menu-item-price">${item.price.toLocaleString()} so'm</div>
+                    `;
+                    
+                    menuItem.addEventListener('click', function() {
+                        const itemId = parseInt(this.dataset.id);
+                        toggleMenuItem(itemId);
+                    });
+                    
+                    menuItemsContainer.appendChild(menuItem);
+                });
+            }
+        }
+        
+        // Mijoz hodisa qo'shuvchilari
+        function setupCustomerEventListeners() {
+            // Stolni tasdiqlash
+            confirmTableBtn.addEventListener('click', function() {
+                tableSelection.classList.add('hidden');
+                orderSection.classList.remove('hidden');
+                selectedTableNumber.textContent = selectedTable;
+                showNotification(`Stol ${selectedTable} muvaffaqiyatli tanlandi`, 'success');
+            });
+            
+            // Stolni o'zgartirish
+            changeTableBtn.addEventListener('click', function() {
+                tableSelection.classList.remove('hidden');
+                orderSection.classList.add('hidden');
+                selectedItems = [];
+                updateCustomerOrderList();
+                placeOrderBtn.disabled = true;
+                
+                document.querySelectorAll('.menu-item.selected').forEach(item => {
+                    item.classList.remove('selected');
+                });
+            });
+            
+            // Buyurtma berish
+            placeOrderBtn.addEventListener('click', function() {
+                if (selectedTable && selectedItems.length > 0) {
+                    const newOrder = {
+                        id: orderIdCounter++,
+                        table: selectedTable,
+                        items: [...selectedItems],
+                        status: 'new',
+                        createdAt: new Date(),
+                        waiter: null,
+                        chef: null,
+                        customerName: currentUser.name
+                    };
+                    
+                    orders.push(newOrder);
+                    
+                    // Mijoz statistikasini yangilash
+                    const orderTotal = selectedItems.reduce((sum, item) => sum + item.price, 0);
+                    currentUser.orderCount = (currentUser.orderCount || 0) + 1;
+                    currentUser.totalSpent = (currentUser.totalSpent || 0) + orderTotal;
+                    
+                    customerOrderCount.textContent = currentUser.orderCount;
+                    customerTotalSpent.textContent = currentUser.totalSpent.toLocaleString();
+                    
+                    // Mijoz interfeysini tozalash
+                    selectedItems = [];
+                    updateCustomerOrderList();
+                    placeOrderBtn.disabled = true;
+                    
+                    document.querySelectorAll('.menu-item.selected').forEach(item => {
+                        item.classList.remove('selected');
+                    });
+                    
+                    // Sessiyani yangilash
+                    saveSession();
+                    
+                    // Boshqa interfeyslarni yangilash
+                    updateOrdersDisplay();
+                    
+                    showNotification(`Stol ${selectedTable} uchun buyurtma qabul qilindi!`, 'success');
+                }
+            });
+        }
+        
+        // Ofitsant hodisa qo'shuvchilari
+        function setupWaiterEventListeners() {
+            // "Men olaman" tugmalari dinamik yaratiladi
+        }
+        
+        // Menudagi taomni tanlash yoki tanlovni bekor qilish
+        function toggleMenuItem(itemId) {
+            let item = null;
+            let category = null;
+            
+            for (const cat in menuItems) {
+                const found = menuItems[cat].find(menuItem => menuItem.id === itemId);
+                if (found) {
+                    item = found;
+                    category = cat;
+                    break;
+                }
+            }
+            
+            if (!item) return;
+            
+            const existingIndex = selectedItems.findIndex(selected => selected.id === itemId);
+            
+            if (existingIndex > -1) {
+                selectedItems.splice(existingIndex, 1);
+                document.querySelector(`.menu-item[data-id="${itemId}"]`).classList.remove('selected');
+            } else {
+                selectedItems.push({...item});
+                document.querySelector(`.menu-item[data-id="${itemId}"]`).classList.add('selected');
+            }
+            
+            updateCustomerOrderList();
+            placeOrderBtn.disabled = selectedItems.length === 0;
+        }
+        
+        // Mijozning buyurtma ro'yxatini yangilash
+        function updateCustomerOrderList() {
+            if (selectedItems.length === 0) {
+                customerOrderList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-shopping-cart"></i>
+                        <p>Hali buyurtma berilmagan</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            let total = 0;
+            
+            selectedItems.forEach(item => {
+                html += `
+                    <div class="order-item">
+                        <span>${item.name}</span>
+                        <span>${item.price.toLocaleString()} so'm</span>
+                    </div>
+                `;
+                total += item.price;
+            });
+            
+            html += `
+                <div class="order-total">
+                    Jami: ${total.toLocaleString()} so'm
+                </div>
+            `;
+            
+            customerOrderList.innerHTML = html;
+        }
+        
+        // Barcha buyurtmalarni ko'rsatish
+        function updateOrdersDisplay() {
+            if (currentRole === 'waiter') {
+                updateWaiterOrders();
+                updateWaiterStats();
+            } else if (currentRole === 'chef') {
+                updateChefOrders();
+                updateChefStats();
+            } else if (currentRole === 'admin') {
+                updateAdminStats();
+            }
+        }
+        
+        // Ofitsant uchun buyurtmalarni ko'rsatish
+        function updateWaiterOrders() {
+            const newOrders = orders.filter(order => order.status === 'new');
+            
+            if (newOrders.length === 0) {
+                waiterOrders.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <p>Hozircha yangi buyurtmalar yo'q</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            
+            newOrders.forEach(order => {
+                const time = formatTime(order.createdAt);
+                const total = order.items.reduce((sum, item) => sum + item.price, 0);
+                
+                html += `
+                    <div class="order-card new">
+                        <div class="status-badge status-new">Yangi</div>
+                        <div class="order-header">
+                            <div class="order-table">Stol ${order.table}</div>
+                            <div class="order-time">${time}</div>
+                        </div>
+                        <div class="order-items">
+                            ${order.items.map(item => `<div>${item.name} - ${item.price.toLocaleString()} so'm</div>`).join('')}
+                        </div>
+                        <div style="margin-bottom: 10px; font-weight: 600;">Jami: ${total.toLocaleString()} so'm</div>
+                        <div class="order-actions">
+                            <button class="action-btn take-btn" data-order-id="${order.id}">
+                                <i class="fas fa-hand-paper"></i> Men olaman
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            waiterOrders.innerHTML = html;
+            
+            // "Men olaman" tugmalariga hodisa qo'shish
+            document.querySelectorAll('.take-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const orderId = parseInt(this.dataset.orderId);
+                    takeOrderByWaiter(orderId);
+                });
+            });
+        }
+        
+        // Ofitsant statistikasini yangilash
+        function updateWaiterStats() {
+            if (currentRole !== 'waiter') return;
+            
+            // Ofitsantning bugungi buyurtmalar soni
+            const today = new Date().toDateString();
+            const todayOrders = orders.filter(order => {
+                const orderDate = new Date(order.createdAt).toDateString();
+                return order.waiter === currentUser.name && orderDate === today;
+            });
+            
+            waiterOrderCount.textContent = todayOrders.length;
+            waiterTotalPoints.textContent = currentUser.points || 0;
+            
+            // Taxminiy maoshni hisoblash
+            const estimatedSalary = (currentUser.points || 0) * (currentUser.salaryPerPoint || 1000);
+            waiterEstimatedSalary.textContent = estimatedSalary.toLocaleString();
+        }
+        
+        // Oshpaz uchun buyurtmalarni ko'rsatish
+        function updateChefOrders() {
+            const preparingOrders = orders.filter(order => order.status === 'preparing');
+            
+            if (preparingOrders.length === 0) {
+                chefOrders.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-clock"></i>
+                        <p>Hozircha tayyorlanayotgan buyurtmalar yo'q</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            
+            preparingOrders.forEach(order => {
+                const time = formatTime(order.createdAt);
+                
+                html += `
+                    <div class="order-card preparing">
+                        <div class="status-badge status-preparing">Tayyorlanmoqda</div>
+                        <div class="order-header">
+                            <div class="order-table">Stol ${order.table}</div>
+                            <div class="order-time">${time}</div>
+                        </div>
+                        <div class="order-items">
+                            ${order.items.map(item => `<div>${item.name}</div>`).join('')}
+                        </div>
+                        <div style="margin-bottom: 10px; font-weight: 600;">Ofitsant: ${order.waiter || 'Noma\'lum'}</div>
+                        <div class="order-actions">
+                            <button class="action-btn complete-btn" data-order-id="${order.id}">
+                                <i class="fas fa-check"></i> Tayyor
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            chefOrders.innerHTML = html;
+            
+            document.querySelectorAll('.complete-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const orderId = parseInt(this.dataset.orderId);
+                    completeOrderByChef(orderId);
+                });
+            });
+        }
+        
+        // Oshpaz statistikasini yangilash
+        function updateChefStats() {
+            if (currentRole !== 'chef') return;
+            
+            const today = new Date().toDateString();
+            const todayOrders = orders.filter(order => {
+                const orderDate = new Date(order.createdAt).toDateString();
+                return order.chef === currentUser.name && orderDate === today;
+            });
+            
+            chefOrderCount.textContent = todayOrders.length;
+        }
+        
+        // Ofitsant buyurtmani olishi
+        function takeOrderByWaiter(orderId) {
+            const orderIndex = orders.findIndex(order => order.id === orderId);
+            
+            if (orderIndex > -1) {
+                orders[orderIndex].waiter = currentUser.name;
+                orders[orderIndex].status = 'preparing';
+                
+                // Ofitsant statistikasini yangilash
+                const waiterIndex = waiters.findIndex(w => w.waiterId === currentUser.waiterId);
+                if (waiterIndex > -1) {
+                    waiters[waiterIndex].ordersThisMonth += 1;
+                    waiters[waiterIndex].points += 10; // Har bir buyurtma uchun 10 ball
+                    saveWaitersToStorage();
+                    
+                    // Joriy foydalanuvchini yangilash
+                    currentUser.ordersThisMonth = waiters[waiterIndex].ordersThisMonth;
+                    currentUser.points = waiters[waiterIndex].points;
+                    saveSession();
+                }
+                
+                updateOrdersDisplay();
+                showNotification(`Siz stol ${orders[orderIndex].table} buyurtmasini oldingiz`, 'success');
+            }
+        }
+        
+        // Oshpaz buyurtmani tayyor deb belgilashi
+        function completeOrderByChef(orderId) {
+            const orderIndex = orders.findIndex(order => order.id === orderId);
+            
+            if (orderIndex > -1) {
+                orders[orderIndex].chef = currentUser.name;
+                orders[orderIndex].status = 'ready';
+                
+                // 3 soniyadan so'ng buyurtmani olib tashlash
+                setTimeout(() => {
+                    const readyOrderIndex = orders.findIndex(order => order.id === orderId);
+                    if (readyOrderIndex > -1) {
+                        orders.splice(readyOrderIndex, 1);
+                        updateOrdersDisplay();
+                    }
+                }, 3000);
+                
+                updateOrdersDisplay();
+                showNotification(`Stol ${orders[orderIndex].table} buyurtmasi tayyor!`, 'success');
+            }
+        }
+        
+        // Admin statistikasini yangilash
+        function updateAdminStats() {
+            if (currentRole !== 'admin') return;
+            
+            // Oylik statistika
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            
+            // Barcha buyurtmalarni hisoblash (simulyatsiya)
+            const monthlyOrders = 125; // Simulyatsiya
+            const monthlyRevenue = monthlyOrders * 35000; // O'rtacha buyurtma narxi
+            
+            totalOrdersMonthly.textContent = monthlyOrders.toLocaleString();
+            totalRevenueMonthly.textContent = monthlyRevenue.toLocaleString() + ' so\'m';
+            
+            // Faol ofitsantlar
+            activeWaiters.textContent = waiters.length;
+            
+            // Eng faol ofitsant
+            if (waiters.length > 0) {
+                const topWaiter = waiters.reduce((prev, current) => 
+                    (prev.points > current.points) ? prev : current
+                );
+                topWaiterName.textContent = topWaiter.name;
+            } else {
+                topWaiterName.textContent = '-';
+            }
+            
+            // Reyting jadvalini yangilash
+            updateWaiterRanking();
+        }
+        
+        // Ofitsantlar reytingini yangilash
+        function updateWaiterRanking() {
+            if (waiters.length === 0) {
+                waiterRankingTable.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 30px;">
+                            Hozircha ofitsantlar mavjud emas
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            // Ballar bo'yicha saralash
+            const sortedWaiters = [...waiters].sort((a, b) => b.points - a.points);
+            
+            let html = '';
+            
+            sortedWaiters.forEach((waiter, index) => {
+                const rank = index + 1;
+                const salary = waiter.points * waiter.salaryPerPoint;
+                
+                let rankBadge = '';
+                if (rank === 1) {
+                    rankBadge = `<span class="rank-badge rank-1">1-o'rin</span>`;
+                } else if (rank === 2) {
+                    rankBadge = `<span class="rank-badge rank-2">2-o'rin</span>`;
+                } else if (rank === 3) {
+                    rankBadge = `<span class="rank-badge rank-3">3-o'rin</span>`;
+                } else {
+                    rankBadge = `<span style="margin-right: 10px;">${rank}</span>`;
+                }
+                
+                html += `
+                    <tr>
+                        <td>${rankBadge}</td>
+                        <td>${waiter.name}</td>
+                        <td>${waiter.waiterId}</td>
+                        <td>${waiter.ordersThisMonth}</td>
+                        <td>${waiter.points}</td>
+                        <td>${salary.toLocaleString()} so'm</td>
+                    </tr>
+                `;
+            });
+            
+            waiterRankingTable.innerHTML = html;
+        }
+        
+        // Vaqtni formatlash
+        function formatTime(date) {
+            const now = new Date(date);
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            return `${hours}:${minutes}`;
+        }
+        
+        // Xabarnoma ko'rsatish
+        function showNotification(message, type = 'success') {
+            notificationText.textContent = message;
+            notification.className = 'notification';
+            notification.classList.add(type);
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
